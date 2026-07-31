@@ -1,0 +1,5 @@
+# The example board is a byte-level reference for the kanban markdown format:
+# cards use TAB-indented continuation lines and the plugin is sensitive to the
+# exact file shape. Pin line endings to LF so editors on Windows cannot rewrite
+# these files into CRLF and produce whole-file diffs with no content change.
+*.md text eol=lf
