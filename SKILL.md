@@ -1,24 +1,66 @@
 ---
 name: obsidian-kanban
-description: Create and edit Obsidian Kanban board markdown files in any project's `kanbanboards/` folder. Use when asked to create, modify, or work with Kanban boards.
+description: Create and edit Obsidian Kanban board markdown files correctly. Use when asked to create, modify, or work with Kanban boards, task boards, or feature planning boards in any project.
 ---
 
 # Obsidian Kanban Skill
 
-Create and edit markdown-backed Kanban boards for the obsidian-kanban plugin (v2.0.51). Boards are plain `.md` files that render as interactive Kanban boards in Obsidian, and still read cleanly as plain markdown without it.
+Create and edit markdown-backed Kanban boards for the obsidian-kanban plugin (v2.0.51). Boards are plain `.md` files that Obsidian renders as interactive Kanban boards.
 
-This skill is **project-portable**: it expects each project to have its own `kanbanboards/` folder at the repository root (e.g. `<project_root>/kanbanboards/`). That folder is a self-contained Obsidian vault holding all boards, issue specs, context files, and reference guides for the project.
+## Where boards live
 
----
+This skill is **drop-in portable**: copy the whole `obsidian-kanban/` folder into any project's
+`.claude/skills/` and it works with no edits. Nothing below hardcodes a project path.
 
-## Bootstrap — First-Time Setup in a New Project
+All boards, issue folders, and context files are created **inside the current project**, in a
+top-level `kanban/` directory:
 
-**Before creating or editing any board, check that `<project_root>/kanbanboards/` exists.**
+```
+<project_root>/kanban/
+```
 
-- If the folder exists, proceed with the rules below.
-- If it does **not** exist, **read `SETUP.md` in this skill directory and follow it end-to-end** before doing any board work. SETUP.md scaffolds the folder, the Obsidian vault config, the example board + issues + context file, and the reference guides.
+Resolve `<project_root>` as the directory containing `.claude/` (equivalently, the git
+repository root). Never write boards outside the project, and never into an Obsidian vault
+elsewhere on the machine — a project's boards travel with the repo.
 
-Do not attempt to create a board before bootstrap is complete — the vault configuration and example scaffold need to be in place first.
+**Each board gets its own folder** named after the board, and everything for that feature
+lives inside it:
+
+```
+<project_root>/kanban/<board_name>/<board_name>.md
+<project_root>/kanban/<board_name>/<board_name>_issues/*.md
+<project_root>/kanban/<board_name>/<board_name>_context.md
+```
+
+Create `kanban/` and the per-board folder if they do not exist. Do **not** write boards loose
+in `kanban/`.
+
+`kanban/README.md` is the index across all boards — see "Board index (README)" below.
+
+If a project has pre-existing boards sitting loose in `kanban/`, leave them where they are
+unless asked to move them; when you do move one, move the board, its `_issues/` folder and its
+`_context.md` together into `kanban/<board_name>/`.
+
+The read-only reference material (the worked example and the plugin guides) ships **inside
+this skill folder** and is referenced by paths relative to the skill directory. Read it there;
+write new boards into the project's `kanban/` directory.
+
+## First run in a project: bootstrap
+
+**Every time this skill is invoked**, check these four things in the project:
+
+1. `<project_root>/kanban/` exists
+2. `<project_root>/kanban/README.md` exists (the board index)
+3. `<project_root>/CLAUDE.md` has a heading mentioning Kanban
+4. `<project_root>/kanban/.obsidian/` exists (vault config)
+
+If **any** is missing, read `SETUP.md` in this skill directory and follow it for the missing
+pieces **before** creating or editing any board. If all four exist, skip SETUP.md entirely and
+proceed with the rules below.
+
+Item 3 matters most: without a Kanban section in `CLAUDE.md`, future sessions will not know
+this skill applies and will improvise a format. If a section is already present, leave it
+alone — do not reword it.
 
 ---
 
@@ -81,40 +123,51 @@ For boards tracking implementation tasks, **always** use this pattern to keep th
 
 Create a **separate `.md` file per card** in a `<board_name>_issues/` folder next to the board. These issue files are regular Obsidian notes (no kanban frontmatter) and can contain full implementation plans, code snippets, SQL, file lists, etc.
 
-### Naming convention: snake_case
+### Naming convention
 
-All board files, issue folders, and issue files use **snake_case**.
+Board folders, board files, issue folders and context files use **snake_case**, and all four
+share the same `<board_name>` stem:
 
-### Live example
+| Item | Pattern | Example |
+|---|---|---|
+| Board folder | `<board_name>/` | `web_rewrite/` |
+| Board file | `<board_name>.md` | `web_rewrite.md` |
+| Issues folder | `<board_name>_issues/` | `web_rewrite_issues/` |
+| Context file | `<board_name>_context.md` | `web_rewrite_context.md` |
+| Issue file | `{number}-{kebab-case-title}.md` | `1.1-database-schema.md` |
 
-A working example is installed by SETUP.md into every project's `kanbanboards/` folder — **read these files before creating new boards**:
+Issue *files* use kebab-case after the number — this is the one deliberate exception to
+snake_case, matching the worked example.
 
-- **Board:** `<project_root>/kanbanboards/example_board/example_board.md`
-- **Context file:** `<project_root>/kanbanboards/example_board/example_board_context.md`
+### Worked example
+
+A complete example ships inside this skill folder — **read these files before creating a new
+board** (they are read-only references; write your new board into `<project_root>/kanban/`):
+
+- **Board:** `example_board.md`
+- **Context file:** `example_board_context.md`
 - **Issue files:**
-  - `<project_root>/kanbanboards/example_board/example_board_issues/1.1-database-tables.md`
-  - `<project_root>/kanbanboards/example_board/example_board_issues/1.2-api-endpoints.md`
-  - `<project_root>/kanbanboards/example_board/example_board_issues/1.3-login-page.md`
+  - `example_board_issues/1.1-database-tables.md`
+  - `example_board_issues/1.2-api-endpoints.md`
+  - `example_board_issues/1.3-login-page.md`
 
 ### File structure
 
-Each board gets its own folder under `kanbanboards/`. This keeps the vault tidy when the project grows to multiple boards:
-
 ```
-<project_root>/
-└── kanbanboards/                         ← the Obsidian vault for this project
-    ├── <board_name>/                     ← one folder per board
-    │   ├── <board_name>.md               ← kanban board (compact cards with summaries + links)
-    │   ├── <board_name>_issues/
-    │   │   ├── 1.1-database-tables.md    ← full implementation spec
-    │   │   ├── 1.2-api-endpoints.md
-    │   │   └── 1.3-login-page.md
-    │   └── <board_name>_context.md       ← persistent memory / feature documentation
-    ├── .obsidian/                        ← vault config (installed by SETUP.md)
-    └── kanban-guides/                    ← plugin reference docs
+<project_root>/kanban/
+├── README.md                         ← index across all boards
+└── <board_name>/                     ← one folder per board
+    ├── <board_name>.md               ← kanban board (compact cards with summaries + links)
+    ├── <board_name>_issues/
+    │   ├── 1.1-database-tables.md    ← full implementation spec
+    │   ├── 1.2-api-endpoints.md
+    │   └── 1.3-login-page.md
+    └── <board_name>_context.md       ← persistent memory / feature documentation
 ```
 
-Board and folder names use `snake_case`. Issue filenames use `{number}-{kebab-case-title}.md`. The `_issues` suffix ties the folder to its board. The `_context.md` file preserves working memory across sessions.
+The `_issues` suffix ties the folder to its board. The `_context.md` file preserves working memory across sessions.
+
+Card links stay relative to the board file (`[[<board_name>_issues/<issue>]]`), since the issues folder is still a sibling of the board file inside the board folder.
 
 ### Context file (feature memory)
 
@@ -124,7 +177,7 @@ Every board has a companion `<board_name>_context.md` file in the same folder. T
 
 **After completing any task:** Update the context file — add decisions, files, patterns, update task history and current state.
 
-**When creating a new board:** Also create its `_context.md` file. Use `example_board_context.md` as the template. Fill in the Feature Overview; other sections populate as work progresses.
+**When creating a new board:** Also create its `_context.md` file. Use `example_board_context.md` (next to this skill file) as the template. Fill in the Feature Overview; other sections populate as work progresses.
 
 **Context file sections:**
 - **Feature Overview** — what this feature does, why, where it lives
@@ -133,6 +186,55 @@ Every board has a companion `<board_name>_context.md` file in the same folder. T
 - **Implementation Notes** — patterns, conventions, gotchas
 - **Task History** — table of tasks with summary and status
 - **Current State** — what's working, what's pending, known issues
+
+---
+
+## Board index (README)
+
+`kanban/README.md` is a single-page overview of every board, so a session can get context
+without opening each board. It holds, per board: a link to the board file, a one-word status,
+a `done / total` card count, the next actionable card, and 3-5 lines on what the feature is and
+where it stands. Plus a "Loose files" section for anything in `kanban/` that is not a board.
+
+**Keep it short.** It is an index, not documentation: the whole file should stay readable in one
+screen or two. Detail belongs in `<board_name>_context.md`, never here. Do not copy decisions,
+file lists or task tables into it.
+
+**Update `kanban/README.md` whenever:**
+- a board is created, renamed, finished or abandoned (add/remove/restate its row and blurb)
+- cards are completed or moved, so the `done / total` count or the "Next up" column changes
+- a board's overall status changes (planned -> in progress -> shipped)
+
+Refresh the `_Last updated:_ YYYY-MM-DD` line on every edit. If the README does not exist yet in
+a project, create it via `SETUP.md` (Step 3) as part of bootstrap.
+
+---
+
+## Working a board: picking up and completing tasks
+
+**At session start**, before doing any work on a feature that has a board:
+
+1. Read `kanban/README.md` for the cross-board picture
+2. Read the board file to see current task states
+3. Read `<board_name>_context.md` - this tells you everything about the feature: architecture, files, patterns, current state
+4. Read issue files only for tasks you are actively working on
+
+**To pick up a task:** move the card's `- [ ]` line (and all its TAB-indented content) from its current lane (e.g. `## To Do`) into the `## In Progress` lane.
+
+**To mark a task complete:** change `- [ ]` to `- [x]` and move the card into the `## Done` lane (the one with `**Complete**` on the line after the heading).
+
+**Then update the linked issue file:** if the card links to an issue spec (e.g. `[[<board_name>_issues/1.1-task-spec]]`), open it and update its `Status` field to the new state (`In Progress`, `Done`).
+
+**Then update the context file:**
+- Add any new architecture decisions to "Architecture & Decisions"
+- Add or update entries in "Key Files & Locations"
+- Add any new patterns or gotchas to "Implementation Notes"
+- Update the task's row in "Task History"
+- Update "Current State" to reflect what is working and what is next
+
+**Then update `kanban/README.md`** if the board's counts, "Next up" or status changed.
+
+---
 
 ### When to use each approach
 
@@ -219,18 +321,19 @@ Settings can be configured **globally** (Settings > Kanban) or **per-board** (bo
 
 ## Critical Rules
 
+0. **Run the bootstrap check on every invocation** — `kanban/`, `kanban/README.md`, the Kanban section in `CLAUDE.md`, `kanban/.obsidian/`; if any is missing, follow `SETUP.md` before touching any board (see "First run in a project" above)
 1. **Always include `kanban-plugin: board` in frontmatter** — without it the file won't be recognized as a board
 2. **Use `## ` (H2) for lanes only** — other heading levels are not recognized as lanes
 3. **Use `- [ ] ` / `- [x] ` for cards** — plain list items without checkboxes won't render as cards
 4. **Keep the settings block at the end** — the `%% kanban:settings ... %%` block must be the last thing in the file
 5. **Quote links and embeds in YAML frontmatter** — `"![[image.png]]"` and `"[[note]]"` need quotes in frontmatter fields
 6. **WIP limits use parentheses in lane title** — `## Lane Name (N)` where N is the limit number
-7. **Boards live in the project's `kanbanboards/` folder at the repository root**, each inside its own `<board_name>/` subfolder — never elsewhere in the project tree
+7. **Every board gets its own folder** — create the board, its `_issues/` folder and its `_context.md` under `<project_root>/kanban/<board_name>/`, never loose in `kanban/` and never outside the project
 8. **Use TAB-indented lines for multi-line card content** — continuation lines must start with a TAB character
 9. **Keep board files small** — for detailed tasks, link to spec files instead of putting everything inline
 10. **Always create a context file when creating a new board** — `<board_name>_context.md` alongside the board file, using `example_board_context.md` as the template
 11. **Update the context file after completing any task** — add decisions, files, patterns; update task history and current state
-12. **Run bootstrap first if `kanbanboards/` is missing** — read and follow `SETUP.md` before any board work in a fresh project
+12. **Keep `kanban/README.md` current and short** - refresh the board's row (status, `done / total`, next up) whenever it changes, and keep the whole file to a screen or two
 
 ## Common Mistakes to Avoid
 
@@ -241,16 +344,22 @@ Settings can be configured **globally** (Settings > Kanban) or **per-board** (bo
 - Unquoted embeds/links in YAML frontmatter fields
 - Using spaces instead of TAB for multi-line card indentation
 - Putting full implementation details inline on cards instead of linking to spec files
+- Writing the board loose in `kanban/` instead of inside its own `kanban/<board_name>/` folder
+- Hardcoding an absolute path from another project instead of resolving `<project_root>/kanban/`
+- Creating boards in a project whose `CLAUDE.md` has no Kanban section — the next session will not know the skill applies and will invent its own format
+- Skipping the bootstrap check, or copying the example board and `kanban-guides/` into the project (they stay in the skill folder and are read from there)
+- Leaving `kanban/README.md` stale after finishing or adding cards
+- Letting `kanban/README.md` grow into a second context file instead of staying a one-screen index
+- Naming the board folder differently from the board file (both must be `<board_name>`)
 - Forgetting to create a `_context.md` file when creating a new board
 - Forgetting to update the context file after completing a task
 - Not reading the context file at session start — this is the feature's memory
-- Creating a board when `kanbanboards/` doesn't exist yet — follow SETUP.md first
 
 ---
 
 ## Reference Guides
 
-Full plugin documentation is installed by SETUP.md into `<project_root>/kanbanboards/kanban-guides/`. Consult these for detailed information:
+Full plugin documentation lives in `kanban-guides/` next to this skill file (paths below are relative to the skill directory). Consult these for detailed information:
 
 ### Overview
 - `kanban-guides/Obsidian Kanban Plugin.md` — Plugin overview and links

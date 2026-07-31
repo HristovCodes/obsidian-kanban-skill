@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working **insid
 
 ## What this repository is
 
-This is a **portable Claude Code skill** for managing Kanban boards as markdown files in any project. The skill is designed to be dropped into any codebase — either cloned standalone or copied into `<project_root>/.claude/skills/obsidian-kanban/`. When invoked in a project, it teaches Claude how to create and maintain kanban boards inside that project's own `kanbanboards/` folder.
+This is a **portable Claude Code skill** for managing Kanban boards as markdown files in any project. The skill is designed to be dropped into any codebase — either cloned standalone or copied into `<project_root>/.claude/skills/obsidian-kanban/`. When invoked in a project, it teaches Claude how to create and maintain kanban boards inside that project's own `kanban/` folder.
 
 **Two modes of working with this repo:**
 
@@ -42,12 +42,12 @@ If you are here to use the skill, start with `SKILL.md`. If you are here to main
 
 ## How the pieces fit together
 
-- **`SKILL.md`** is the entry point. A host project's Claude loads it when asked to work with kanban boards. It instructs Claude to check for `<project_root>/kanbanboards/` and — if missing — to read `SETUP.md` and run bootstrap.
-- **`SETUP.md`** describes the bootstrap flow: create the folder, copy `.obsidian/`, copy `example_board/`, copy `kanban-guides/`. It is only read when a host project is being set up for the first time.
+- **`SKILL.md`** is the entry point. A host project's Claude loads it when asked to work with kanban boards. It instructs Claude to check four things — `<project_root>/kanban/`, `kanban/README.md`, a Kanban section in the host `CLAUDE.md`, and `kanban/.obsidian/` — and to read `SETUP.md` if any is missing.
+- **`SETUP.md`** describes the bootstrap flow: create `kanban/`, copy `.obsidian/` into it, create the `kanban/README.md` board index, and append the Kanban section to the host project's `CLAUDE.md`. It is only read when pieces are missing, and its steps are individually skippable.
 - **`README.md`** is for humans, not for Claude's runtime. It explains what the skill is, how to install it, how to optionally install the Obsidian plugin via the UI, and tours the repo.
-- **`example_board/`** is the canonical reference for the per-board folder pattern (`<board_name>/<board_name>.md` + `<board_name>_issues/` + `<board_name>_context.md`). SETUP.md copies the whole folder into host projects so users have a working example.
-- **`.obsidian/`** holds the minimum vault config needed for Obsidian to recognize the folder as a vault with the kanban plugin enabled. Plugin binaries are deliberately omitted — users install the plugin through Obsidian's Community Plugins browser.
-- **`kanban-guides/`** is the full plugin documentation, travelling with the vault so docs remain accessible offline.
+- **`example_board/`** is the canonical reference for the per-board folder pattern (`<board_name>/<board_name>.md` + `<board_name>_issues/` + `<board_name>_context.md`). It stays here as read-only reference — it is **not** copied into host projects; Claude reads it from the skill directory.
+- **`.obsidian/`** holds the minimum vault config needed for Obsidian to recognize `kanban/` as a vault with the kanban plugin enabled. SETUP.md copies it into the host project's `kanban/`. Plugin binaries are deliberately omitted — users install the plugin through Obsidian's Community Plugins browser.
+- **`kanban-guides/`** is the full plugin documentation. Like `example_board/`, it stays in the skill folder and is read from there rather than copied into host projects.
 
 ## Rules for editing this repo
 
