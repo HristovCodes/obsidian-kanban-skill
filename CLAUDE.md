@@ -21,6 +21,7 @@ If you are here to use the skill, start with `SKILL.md`. If you are here to main
 ├── README.md                 ← human-facing overview + plugin install instructions
 ├── SKILL.md                  ← the skill itself (what Claude loads in host projects)
 ├── SETUP.md                  ← bootstrap instructions referenced from SKILL.md
+├── STANDING_BOARDS.md        ← the known_issues / security boards: severity lanes, templates, logging
 ├── example_board/            ← the example board scaffold (copied into host projects by SETUP.md)
 │   ├── example_board.md
 │   ├── example_board_context.md
@@ -42,8 +43,9 @@ If you are here to use the skill, start with `SKILL.md`. If you are here to main
 
 ## How the pieces fit together
 
-- **`SKILL.md`** is the entry point. A host project's Claude loads it when asked to work with kanban boards. It instructs Claude to check four things — `<project_root>/kanban/`, `kanban/README.md`, a Kanban section in the host `CLAUDE.md`, and `kanban/.obsidian/` — and to read `SETUP.md` if any is missing.
-- **`SETUP.md`** describes the bootstrap flow: create `kanban/`, copy `.obsidian/` into it, create the `kanban/README.md` board index, and append the Kanban section to the host project's `CLAUDE.md`. It is only read when pieces are missing, and its steps are individually skippable.
+- **`SKILL.md`** is the entry point. A host project's Claude loads it when asked to work with kanban boards. It instructs Claude to check five things - `<project_root>/kanban/`, `kanban/README.md`, a Kanban section in the host `CLAUDE.md`, `kanban/.obsidian/`, and the standing boards `kanban/known_issues/` and `kanban/security/` with the log-as-you-find rule in that section - and to read `SETUP.md` if any is missing. It also carries the log-as-you-find rule itself: any issue noticed while working and not fixed in the current change is logged on a standing board at once.
+- **`SETUP.md`** describes the bootstrap flow: create `kanban/`, copy `.obsidian/` into it, create the `kanban/README.md` board index, append the Kanban section (with the log-as-you-find paragraph) to the host project's `CLAUDE.md`, and create the two standing boards. It is only read when pieces are missing, and its steps are individually skippable.
+- **`STANDING_BOARDS.md`** is read when logging a finding or creating the standing boards: the severity lanes (Critical, High, Medium, Low; no To Do), the severity levels per board, the board and issue-file templates, numbering, and how cards are merged and grouped. SKILL.md and SETUP.md point to it; keep the three consistent.
 - **`README.md`** is for humans, not for Claude's runtime. It explains what the skill is, how to install it, how to optionally install the Obsidian plugin via the UI, and tours the repo.
 - **`example_board/`** is the canonical reference for the per-board folder pattern (`<board_name>/<board_name>.md` + `<board_name>_issues/` + `<board_name>_context.md`). It stays here as read-only reference — it is **not** copied into host projects; Claude reads it from the skill directory.
 - **`.obsidian/`** holds the minimum vault config needed for Obsidian to recognize `kanban/` as a vault with the kanban plugin enabled. SETUP.md copies it into the host project's `kanban/`. Plugin binaries are deliberately omitted — users install the plugin through Obsidian's Community Plugins browser.

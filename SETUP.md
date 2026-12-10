@@ -4,21 +4,22 @@ This file is referenced from `SKILL.md`. Follow it end-to-end the first time thi
 
 ## When to use this file
 
-`SKILL.md` instructs Claude to check four things before doing board work. Run this bootstrap if **any** of them is missing:
+`SKILL.md` instructs Claude to check five things before doing board work. Run this bootstrap if **any** of them is missing:
 
 1. `<project_root>/kanban/` — the boards directory
 2. `<project_root>/kanban/README.md` — the cross-board index
 3. A Kanban section in `<project_root>/CLAUDE.md`
 4. `<project_root>/kanban/.obsidian/` — the vault config (optional but bootstrapped by default)
+5. `<project_root>/kanban/known_issues/` and `<project_root>/kanban/security/` (the standing boards), and the log-as-you-find rule in the Kanban section of `CLAUDE.md`
 
-Only the missing pieces need creating — the steps below are individually skippable. If all four exist, bootstrap is done; return to `SKILL.md`.
+Only the missing pieces need creating - the steps below are individually skippable. If all five hold, bootstrap is done; return to `SKILL.md`.
 
 ## Assumptions
 
 - `<project_root>` is the directory containing `.claude/` — equivalently the git repository root.
 - `<skill_dir>` is where this skill lives: usually `<project_root>/.claude/skills/obsidian-kanban/`, or `~/.claude/skills/obsidian-kanban/` for a user-global install, or a standalone clone.
 
-**The example board and the plugin guides are not copied into the project.** They stay in `<skill_dir>` as read-only reference material and are read from there. Only the four items above are created inside the project.
+**The example board and the plugin guides are not copied into the project.** They stay in `<skill_dir>` as read-only reference material and are read from there. Only the five items above are created inside the project.
 
 ## Step 1 — Create the `kanban/` directory
 
@@ -83,6 +84,7 @@ So the user does not have to invoke this skill manually every session, append a 
 - If `<project_root>/CLAUDE.md` does not exist, mention that to the user rather than creating one just for this.
 - If it exists, append the block below to the end — do not overwrite existing content.
 - If a Kanban section is already present, leave it alone — do not reword it.
+- **Exception:** if the section exists but has no paragraph about logging issues as they are found (the `### Issues found while working` block below), append only that block to the section.
 - Use the text below verbatim. `<board_name>` stays a placeholder; adjust the board path only if the project stores boards somewhere unusual.
 
 ````markdown
@@ -107,11 +109,42 @@ Read it for quick cross-board context, and keep it up to date when board state c
 
 The skill covers the board file format, card syntax, snake_case naming, the pick-up/complete
 workflow, and the context file template.
+
+### Issues found while working: log them at once
+
+Every issue found while working that is not fixed in the current change (a bug, a review finding,
+a deferred follow-up, a security hole) goes on `kanban/known_issues/` or `kanban/security/` **as soon as it is
+found**, before carrying on, following the `obsidian-kanban` skill (`STANDING_BOARDS.md`). Open
+cards there sit in severity lanes (Critical, High, Medium, Low). Never leave a finding only in the
+conversation.
 ````
 
 Do this **before** creating or editing any board, so the note lands even if the board work is later abandoned. After inserting, tell the user `CLAUDE.md` was updated so future sessions load the skill automatically.
 
-## Step 5 — Tell the user about the optional Obsidian plugin install
+## Step 5 - Create the standing boards
+
+Create the two boards every project keeps, if they do not exist yet:
+
+```
+<project_root>/kanban/known_issues/known_issues.md
+<project_root>/kanban/known_issues/known_issues_issues/        (empty)
+<project_root>/kanban/known_issues/known_issues_context.md
+<project_root>/kanban/security/security.md
+<project_root>/kanban/security/security_issues/                (empty)
+<project_root>/kanban/security/security_context.md
+```
+
+- The board files use the **severity-lane template** in `STANDING_BOARDS.md` (Critical, High,
+  Medium, Low, In Progress, Done; no To Do lane), with no cards.
+- The context files follow `example_board_context.md`. Feature Overview: what the board holds (the
+  table at the top of `STANDING_BOARDS.md`). Architecture & Decisions: "Open cards sit in severity
+  lanes; issues are logged as soon as they are found (log-as-you-find rule)". Task History empty.
+- Add both to `<project_root>/kanban/README.md` (status `open`, `0 / 0`, next up `-`).
+
+If a project already has a board of that name with other lanes (a `To Do` or `Backlog` lane), do not
+rebuild it unasked: tell the user, and offer to sort its open cards into severity lanes.
+
+## Step 6 - Tell the user about the optional Obsidian plugin install
 
 After bootstrap, inform the user:
 
@@ -133,6 +166,8 @@ After running all steps, the project root should look like this (board folders a
     │   ├── community-plugins.json
     │   └── core-plugins.json
     ├── README.md                  ← board index
+    ├── known_issues/              ← standing board: defects, severity lanes
+    ├── security/                  ← standing board: vulnerabilities, severity lanes
     └── <board_name>/              ← created later, one folder per board
         ├── <board_name>.md
         ├── <board_name>_issues/
@@ -142,7 +177,8 @@ After running all steps, the project root should look like this (board folders a
 Quick checks:
 
 - `<project_root>/kanban/README.md` exists and has the board table plus a `_Last updated:_` line.
-- `<project_root>/CLAUDE.md` contains a heading mentioning Kanban.
+- `<project_root>/CLAUDE.md` contains a heading mentioning Kanban and the `### Issues found while working` paragraph.
+- `<project_root>/kanban/known_issues/known_issues.md` and `<project_root>/kanban/security/security.md` exist, with the lanes `Critical`, `High`, `Medium`, `Low`, `In Progress`, `Done`.
 - `<project_root>/kanban/.obsidian/community-plugins.json` exists and contains `"obsidian-kanban"`.
 - The example board and `kanban-guides/` were **not** copied into the project — they are read from `<skill_dir>`.
 

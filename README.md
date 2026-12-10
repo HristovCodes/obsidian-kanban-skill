@@ -14,6 +14,7 @@ The boards are plain markdown. They read cleanly in any editor and render as int
 - **One folder per board** — everything for a feature lives under `<project_root>/kanban/<board_name>/`.
 - **Board index** — `kanban/README.md` gives a one-screen view of every board: status, `done / total`, and what's next.
 - **Issue-spec files** — full implementation detail lives in linked spec files, so cards stay compact.
+- **Standing `known_issues` and `security` boards** - created on first use, their open cards sorted into `Critical`, `High`, `Medium` and `Low` lanes. Any issue Claude notices while working and does not fix in the current change is logged there the moment it is found, so nothing is lost between sessions (`STANDING_BOARDS.md`).
 - **Persistent context memory** — each board carries a companion `_context.md` that survives across Claude sessions, preserving architecture decisions, key files, and task history.
 - **Nothing copied into your repo** — the example board and the full plugin reference stay inside the skill folder and are read from there; only `kanban/` and its boards land in the project.
 - **No binaries shipped** — the Obsidian plugin itself is installed through Obsidian's UI, keeping the skill lightweight and version-flexible.
@@ -50,7 +51,7 @@ Create a kanban board for the auth rewrite with lanes for Backlog, In Progress, 
 Move the "Add password reset" card to Done and log the result in the context file.
 ```
 
-On every invocation Claude checks four things: `kanban/`, `kanban/README.md`, a Kanban section in the project's `CLAUDE.md`, and `kanban/.obsidian/`. If any is missing it reads `SETUP.md` and bootstraps just the missing pieces. Once they exist, bootstrap is skipped and it goes straight to board work.
+On every invocation Claude checks five things: `kanban/`, `kanban/README.md`, a Kanban section in the project's `CLAUDE.md`, `kanban/.obsidian/`, and the standing boards `kanban/known_issues/` and `kanban/security/` (with the issue-logging rule in `CLAUDE.md`). If any is missing it reads `SETUP.md` and bootstraps just the missing pieces. Once they exist, bootstrap is skipped and it goes straight to board work.
 
 Registering the skill in your project's `CLAUDE.md` is part of that bootstrap — after it, future sessions load the skill automatically instead of inventing their own board format.
 
