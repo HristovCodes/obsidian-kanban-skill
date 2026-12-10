@@ -1,6 +1,6 @@
 ---
 name: obsidian-kanban
-description: Create and edit Obsidian Kanban board markdown files correctly. Use when asked to create, modify, or work with Kanban boards, task boards, or feature planning boards in any project.
+description: Create and edit Obsidian Kanban board markdown files correctly, and keep the standing known_issues and security boards (severity lanes). Use when asked to create, modify, or work with Kanban boards, task boards, or feature planning boards in any project, AND whenever you find a bug, defect, security hole or deferred follow-up while working that the current change does not fix: log it on the right board at once.
 ---
 
 # Obsidian Kanban Skill
@@ -47,20 +47,67 @@ write new boards into the project's `kanban/` directory.
 
 ## First run in a project: bootstrap
 
-**Every time this skill is invoked**, check these four things in the project:
+**Every time this skill is invoked**, check these five things in the project:
 
 1. `<project_root>/kanban/` exists
 2. `<project_root>/kanban/README.md` exists (the board index)
 3. `<project_root>/CLAUDE.md` has a heading mentioning Kanban
 4. `<project_root>/kanban/.obsidian/` exists (vault config)
+5. `<project_root>/kanban/known_issues/` and `<project_root>/kanban/security/` exist (the standing boards), and
+   the Kanban section of `CLAUDE.md` carries the log-as-you-find rule
 
 If **any** is missing, read `SETUP.md` in this skill directory and follow it for the missing
-pieces **before** creating or editing any board. If all four exist, skip SETUP.md entirely and
+pieces **before** creating or editing any board. If all five hold, skip SETUP.md entirely and
 proceed with the rules below.
 
 Item 3 matters most: without a Kanban section in `CLAUDE.md`, future sessions will not know
 this skill applies and will improvise a format. If a section is already present, leave it
 alone — do not reword it.
+
+Item 5 is what makes the log-as-you-find rule below work: a session that finds an issue needs
+a board to put it on and a `CLAUDE.md` line telling it to. If the Kanban section exists but lacks
+the rule, add only that paragraph (SETUP.md Step 4), and leave the rest of the section as it is.
+
+---
+
+## Standing boards: log every issue the moment it is found
+
+Besides its feature boards, every project keeps two **standing boards**, created by the bootstrap
+when missing:
+
+- `kanban/known_issues/` - defects found but not fixed in the current change
+- `kanban/security/` - vulnerabilities
+
+Their open cards sit in **severity lanes**: `## Critical`, `## High`, `## Medium`, `## Low`, then
+`## In Progress` and `## Done`. There is no To Do lane. The severity levels, the board and issue-file
+templates, numbering, merging and grouping are in **`STANDING_BOARDS.md`** in this skill directory:
+read it before adding the first card in a session.
+
+### The log-as-you-find rule
+
+**Any issue you notice while working that you are not fixing in the current change goes on the right
+standing board as soon as you find it: before you carry on with the task, not at the end of the
+session.** A finding that lives only in the conversation is lost when the session ends or the
+context is compacted.
+
+This covers:
+
+- bugs you read past while doing something else, pre-existing or not
+- review findings (your own, a reviewer agent's, the user's) that this change does not fix
+- a fix left half done on purpose, a deferred follow-up, a "this should be checked"
+- tests failing for reasons outside the task, stale test data, docs that contradict the code
+- anything a subagent reports: subagents return findings in their report and the parent session
+  logs them (one writer per board file, never parallel edits)
+
+It does not cover what you fix in the same change.
+
+How, in short: search the board first (a repeat sighting is a `Seen again` note on the existing card,
+not a new card), take the next number, write the issue file, add the card to its severity lane,
+update `kanban/README.md`. Then name the new cards in your report to the user ("logged known_issues
+1.64, security 1.76").
+
+Which board: anything an attacker could use goes on `security`, everything else on `known_issues`.
+Which severity: when unsure between two levels, pick the higher one and say why on the card.
 
 ---
 
@@ -321,7 +368,7 @@ Settings can be configured **globally** (Settings > Kanban) or **per-board** (bo
 
 ## Critical Rules
 
-0. **Run the bootstrap check on every invocation** — `kanban/`, `kanban/README.md`, the Kanban section in `CLAUDE.md`, `kanban/.obsidian/`; if any is missing, follow `SETUP.md` before touching any board (see "First run in a project" above)
+0. **Run the bootstrap check on every invocation** - `kanban/`, `kanban/README.md`, the Kanban section in `CLAUDE.md`, `kanban/.obsidian/`, the standing boards `known_issues` and `security`; if any is missing, follow `SETUP.md` before touching any board (see "First run in a project" above)
 1. **Always include `kanban-plugin: board` in frontmatter** — without it the file won't be recognized as a board
 2. **Use `## ` (H2) for lanes only** — other heading levels are not recognized as lanes
 3. **Use `- [ ] ` / `- [x] ` for cards** — plain list items without checkboxes won't render as cards
@@ -334,9 +381,15 @@ Settings can be configured **globally** (Settings > Kanban) or **per-board** (bo
 10. **Always create a context file when creating a new board** — `<board_name>_context.md` alongside the board file, using `example_board_context.md` as the template
 11. **Update the context file after completing any task** — add decisions, files, patterns; update task history and current state
 12. **Keep `kanban/README.md` current and short** - refresh the board's row (status, `done / total`, next up) whenever it changes, and keep the whole file to a screen or two
+13. **Log every issue the moment it is found** - on `known_issues` or `security`, before carrying on; never leave a finding only in the conversation, a reply or a TODO comment
+14. **Standing boards use severity lanes** - `Critical`, `High`, `Medium`, `Low`, `In Progress`, `Done`, no To Do lane; every issue file has a `**Severity:**` line, and a card moves lanes when its severity changes
 
 ## Common Mistakes to Avoid
 
+- Mentioning an issue in a reply, or saving findings for a list at the end of the session, instead of logging a card at once
+- Adding a `To Do` lane to a standing board, or a card with no `**Severity:**` line
+- Logging a duplicate instead of a `Seen again` note on the existing card
+- Letting several subagents edit one board file in parallel (they report; the parent logs)
 - Forgetting the `kanban-plugin: board` frontmatter — file opens as a normal note
 - Using `#` or `###` instead of `##` for lane headings
 - Using `- ` without `[ ] ` for cards — they won't be interactive
@@ -360,6 +413,8 @@ Settings can be configured **globally** (Settings > Kanban) or **per-board** (bo
 ## Reference Guides
 
 Full plugin documentation lives in `kanban-guides/` next to this skill file (paths below are relative to the skill directory). Consult these for detailed information:
+
+`STANDING_BOARDS.md` (next to this file) is the reference for the `known_issues` and `security` boards: severity levels, templates, numbering, merging and grouping.
 
 ### Overview
 - `kanban-guides/Obsidian Kanban Plugin.md` — Plugin overview and links
