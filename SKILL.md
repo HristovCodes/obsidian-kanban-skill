@@ -68,6 +68,10 @@ Item 5 is what makes the log-as-you-find rule below work: a session that finds a
 a board to put it on and a `CLAUDE.md` line telling it to. If the Kanban section exists but lacks
 the rule, add only that paragraph (SETUP.md Step 4), and leave the rest of the section as it is.
 
+The first bootstrap also **suggests**, once, an optional orchestrated workflow for board work
+(SETUP.md Step 7). It is never part of the check: a project that declined it, or was bootstrapped
+before it existed, is fully set up without it.
+
 ---
 
 ## Standing boards: log every issue the moment it is found
@@ -280,6 +284,14 @@ a project, create it via `SETUP.md` (Step 3) as part of bootstrap.
 - Update "Current State" to reflect what is working and what is next
 
 **Then update `kanban/README.md`** if the board's counts, "Next up" or status changed.
+
+### Orchestrated mode (optional)
+
+If the project's `CLAUDE.md` has a `### Working a board: orchestrate by phases` section, board work
+follows it: the session orchestrates, sub-agents implement, an independent reviewer checks each
+phase (or card) before it is committed, and the request's scope (board, phase, card) decides where
+it stops. The steps above still apply to every card it moves. If the section is absent, do not
+apply it; if the user asks for it, append the block from SETUP.md Step 7 to the Kanban section.
 
 ---
 
