@@ -152,6 +152,64 @@ After bootstrap, inform the user:
 
 Do **not** attempt to install the Obsidian plugin programmatically — it is a UI-driven install handled by the user.
 
+## Step 7 - Suggest the orchestrated board workflow (optional)
+
+This step is a suggestion, not part of the five-item check. Offer it **once**, in the bootstrap run
+that appends the Kanban section to `CLAUDE.md` (Step 4), and skip it in every other case: the
+section already existed, `CLAUDE.md` already has a `### Working a board` heading, or there is no
+`CLAUDE.md`.
+
+Ask the user, in one short question, whether board work should run as an orchestrated loop:
+sub-agents implement each phase (or card), an independent reviewer checks it, Critical and High
+findings are fixed before each commit and the rest are fixed or logged on the standing boards, and
+the session carries on until the board, phase or card asked for is done. If they say yes, append
+the block below to the Kanban section of `CLAUDE.md`, verbatim. If they say no or do not answer,
+add nothing and do not ask again.
+
+````markdown
+### Working a board: orchestrate by phases, review before every commit
+
+When asked to work on a board, a phase or a card, the main session is the **orchestrator**: it
+plans, hands the implementation to sub-agents, and owns the review, the logging and the commits.
+The loop is the same at every scope; only the stopping point changes:
+
+| Asked for | Unit of work | Stop when |
+|-----------|--------------|-----------|
+| a board ("work on the X board") | each phase, in board order | every phase is done; then give the board summary |
+| one phase | that phase | the phase is committed; report, do not start the next phase |
+| one card | that card | the card is committed; report |
+
+**The loop, per unit:**
+
+1. **Load context.** Load the `obsidian-kanban` skill, read the board, its `_context.md` and the
+   unit's issue files. Move the cards to In Progress.
+2. **Delegate the implementation.** Sub-agents do the work, even for a single card. Brief each
+   with the files and docs it needs and the standing rules of this `CLAUDE.md`, and run
+   independent cards in parallel. Small fixes the orchestrator may make itself.
+3. **Independent review.** When the unit's work is in, launch a fresh reviewer sub-agent that has
+   not seen the implementers' reasoning (add a security reviewer when the change touches auth,
+   permissions, user input, queries or an API). Give it the diff and the cards' spec, not your
+   own conclusions.
+4. **Act on every finding:**
+   - **Critical and High**: fix now, then have the fixes re-reviewed.
+   - **Medium and Low that belong to this feature** (inside the cards being worked): fix now too.
+   - **Everything else**: log it at once on `kanban/known_issues/` or `kanban/security/`.
+5. **Commit.** Run the project's own pre-commit steps, commit, then move the cards to Done and
+   update the board's `_context.md` and `kanban/README.md`. Never push; that stays the user's call.
+6. **Next unit**, or stop as the table says.
+
+Work through to the stopping point without pausing between units; stop early only for a decision
+that is genuinely the user's (then ask), or a blocker you cannot clear.
+
+**The closing report** (per phase or card when that was the scope, for the whole board at the
+end): what each phase delivered, the commits, review findings fixed against findings logged (with
+their cards), and anything left open, skipped or waiting on the user.
+````
+
+After inserting it, tell the user that board, phase and card requests now run this way, and that
+the block in `CLAUDE.md` is theirs to edit (for example to name the project's reviewer agents or
+pre-commit steps).
+
 ## Verification
 
 After running all steps, the project root should look like this (board folders appear as boards are created):
@@ -180,6 +238,7 @@ Quick checks:
 - `<project_root>/CLAUDE.md` contains a heading mentioning Kanban and the `### Issues found while working` paragraph.
 - `<project_root>/kanban/known_issues/known_issues.md` and `<project_root>/kanban/security/security.md` exist, with the lanes `Critical`, `High`, `Medium`, `Low`, `In Progress`, `Done`.
 - `<project_root>/kanban/.obsidian/community-plugins.json` exists and contains `"obsidian-kanban"`.
+- If the user accepted Step 7, `<project_root>/CLAUDE.md` contains the `### Working a board: orchestrate by phases` block.
 - The example board and `kanban-guides/` were **not** copied into the project — they are read from `<skill_dir>`.
 
 Once these pass, bootstrap is complete. Return to `SKILL.md` and proceed with the user's original board request.
